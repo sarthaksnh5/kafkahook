@@ -57,7 +57,7 @@ kafkahook/
 | No `panic()` except in `main.go` startup | Resilient library code |
 | No `SELECT *` | Explicit column lists |
 | Context as first argument | Cancellation support |
-| New env vars → update `.env.example` | Discoverability |
+| New env vars → update `engine/.env.example` and `infra/engine.env.example` | Discoverability |
 
 ### Dashboard
 
@@ -82,6 +82,8 @@ kafkahook/
 cd infra
 docker compose -f docker-compose.dev.yml up -d
 ```
+
+For the full Docker stack (engine in a container), use `make setup` and edit `infra/engine.env` instead of `engine/.env`. See [deployment.md](./deployment.md#environment-variables).
 
 ### 2. Engine
 
@@ -238,7 +240,7 @@ Before submitting:
 - [ ] No import cycles introduced
 - [ ] Errors wrapped with context
 - [ ] Tests added/updated for changed behaviour
-- [ ] New env vars in `.env.example`
+- [ ] New env vars in `engine/.env.example` and `infra/engine.env.example` (when applicable)
 - [ ] No duplicate logic — check `models/` and `store/` first
 - [ ] `context.Context` passed as first arg where needed
 - [ ] Dashboard: loading and error states handled

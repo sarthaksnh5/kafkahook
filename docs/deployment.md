@@ -100,9 +100,13 @@ Best for staging, integration testing, and small single-node deployments.
 
 ```bash
 cd infra
+make setup    # creates .env and engine.env from examples
+# edit engine.env — KAFKA_BROKERS, POSTGRES_DSN, REDIS_ADDR (defaults use compose service names)
 docker compose build
 docker compose up -d
 ```
+
+`docker-compose.yml` loads engine config from `engine.env` via `env_file`. Do not commit `engine.env` — only `engine.env.example` is tracked in git.
 
 ### Services
 
@@ -156,6 +160,7 @@ Multi-stage build:
 - Exposes port **8080**
 - Migrations run automatically via `golang-migrate` in `main.go`
 - No shell required at runtime
+- **Runtime config via environment** — pass `KAFKA_BROKERS`, `POSTGRES_DSN`, `REDIS_ADDR`, etc. at container start (`env_file` in Compose or `docker run --env-file`). Nothing is baked into the image except the binary and migrations.
 
 **Build manually:**
 
@@ -290,8 +295,10 @@ Producers running **inside Docker** publish to `kafka:29092`.
 
 ### Engine
 
-- [ ] All required env vars set (see table above)
+- [ ] `infra/engine.env` created from `engine.env.example` and all required vars set
+- [ ] `KAFKA_BROKERS`, `POSTGRES_DSN`, `REDIS_ADDR` point at production hosts (not localhost)
 - [ ] `POSTGRES_DSN` uses `sslmode=require` in production
+- [ ] `KAFKA_CONSUMER_MODE=group` (avoids replaying all messages on restart)
 - [ ] `KAFKA_GROUP_ID` unique per engine deployment (not shared across unrelated environments)
 - [ ] Health check configured: `GET /health` → 200
 - [ ] Resource limits: CPU/memory based on throughput (start with 512MB RAM, 0.5 CPU)
@@ -309,7 +316,7 @@ Producers running **inside Docker** publish to `kafka:29092`.
 - [ ] Place engine API behind internal network or VPN
 - [ ] Add authentication before exposing dashboard publicly
 - [ ] Rotate Postgres and Kafka credentials
-- [ ] Do not commit `.env` files
+- [ ] Do not commit `.env`, `engine.env`, or other secret files
 
 ### Observability
 
@@ -324,8 +331,9 @@ Producers running **inside Docker** publish to `kafka:29092`.
 
 ```bash
 cd infra
-cp .env.example .env
+make setup    # creates .env and engine.env from examples
 # Set DOCKERHUB_USER=your-dockerhub-username in .env
+# Set KAFKA_BROKERS, POSTGRES_DSN, REDIS_ADDR in engine.env for the target environment
 
 docker login
 make build
@@ -346,16 +354,28 @@ Configure build-time dashboard settings in `infra/.env`:
 | `VITE_API_BASE_URL` | API URL baked into the dashboard bundle |
 | `VITE_DISPLAY_TIMEZONE` | Timezone for dashboard timestamps |
 
+Configure engine runtime settings in `infra/engine.env` (template: `engine.env.example`):
+
+| Variable | Purpose |
+|----------|---------|
+| `KAFKA_BROKERS` | Comma-separated broker list |
+| `POSTGRES_DSN` | Postgres connection string |
+| `REDIS_ADDR` | Redis host:port |
+| `KAFKA_CONSUMER_MODE` | `group` for production (recommended) |
+
 Pull and run elsewhere:
 
 ```bash
 export DOCKERHUB_USER=youruser
 cd infra
+make setup    # creates engine.env if missing
+# edit engine.env for your Kafka/Postgres/Redis endpoints
+
 make pull
 docker compose up -d --no-build engine dashboard
 ```
 
-You still need Kafka, Postgres, and Redis — either via compose or managed services.
+You still need Kafka, Postgres, and Redis — either via compose or managed services. When using managed services, update `engine.env` with external hostnames before `docker compose up`.
 
 ---
 
