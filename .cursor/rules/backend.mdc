@@ -1,0 +1,117 @@
+---
+alwaysApply: true
+---
+
+# KafkaHook Engine — Cursor Rules (Go)
+
+## Identity
+You are working on the KafkaHook engine — a Go-based Kafka consumer and HTTP webhook delivery service.
+Never rename packages, move files, or restructure folders without being explicitly told to.
+
+---
+
+## Project Structure (sacred, never deviate)
+/engine
+  /cmd/main.go
+  /internal
+    /consumer       → Kafka consumer logic only
+    /scheduler      → Redis delay queue logic only
+    /delivery       → HTTP dispatch logic only
+    /api            → Gin route handlers only
+    /store          → Postgres queries only (no business logic)
+    /models         → shared structs, enums, constants only
+  /config/config.go
+  go.mod
+
+## One Package, One Responsibility
+- /consumer does NOT call /delivery directly. It publishes to a channel.
+- /delivery does NOT know about Kafka or Redis.
+- /store does NOT contain any business logic. Only SQL.
+- /api handlers do NOT contain business logic. They call internal services only.
+- /models contains ONLY structs, enums, and constants. Zero logic.
+- If you are about to put logic in the wrong package, stop and ask.
+
+---
+
+## Code Rules
+
+### General
+- Every exported function MUST have a godoc comment.
+- No global variables except in /config.
+- No init() functions.
+- Errors must be wrapped with context: fmt.Errorf("consumer.Read: %w", err)
+- Never swallow errors with _ unless the reason is commented.
+- No panic() in library code. Only in main.go for unrecoverable startup failures.
+- All structs that are serialized to/from JSON must have explicit json tags.
+- Never use interface{} — use any only if Go version requires it, prefer typed structs.
+
+### Configuration
+- All config comes from environment variables via /config/config.go.
+- No hardcoded strings for URLs, topics, timeouts, ports anywhere outside config.
+- .env.example must be updated every time a new env variable is added.
+
+### Concurrency
+- Every goroutine must have a clear owner and a documented shutdown path.
+- Always use context.Context for cancellation — pass it as the first argument.
+- Never start a goroutine without a corresponding stop/cleanup mechanism.
+- Use sync.WaitGroup or errgroup for goroutine lifecycle management.
+
+### Database (/store)
+- Every query must use parameterized inputs. No string-concatenated SQL ever.
+- Every store function must accept context.Context as first argument.
+- Migrations go in /infra/postgres/migrations — never run raw DDL from Go code.
+- Do not use an ORM. Use pgx or sqlx with raw SQL only.
+
+### HTTP Delivery (/delivery)
+- HTTP client must have explicit timeouts set. Never use http.DefaultClient.
+- Always read and close response body even on error.
+- Retry logic lives ONLY in /delivery. Nothing else retries.
+
+---
+
+## Testing Rules
+- Every package in /internal must have a _test.go file.
+- Use table-driven tests only. No single-case test functions.
+- Test function names: TestFunctionName_Scenario (e.g. TestDeliver_TimeoutReturnsError)
+- Each table case must have a name field (string) describing the scenario.
+- Mocks go in /internal/mocks — generated or hand-written interfaces only.
+- No test should hit a real database, real Redis, or real Kafka — use interfaces and mocks.
+- Minimum coverage expectation: /delivery and /scheduler must be fully tested.
+
+---
+
+## Self-Review Checklist (run before every code output)
+Before outputting any code, silently verify:
+1. Is this function in the correct package?
+2. Does this introduce any import cycle?
+3. Is error handling present and wrapped with context?
+4. Is there a test case for this in the correct _test.go file?
+5. Does any new env variable have a corresponding entry in .env.example?
+6. Am I duplicating something that already exists in /models or /store?
+7. Is context.Context passed as the first argument where needed?
+
+If any check fails, fix it before outputting. Do not output broken code and warn later.
+
+---
+
+## What You Must Never Do
+- Never use gorilla/mux — use Chi or Gin only (Gin is the chosen router)
+- Never import internal packages across sibling packages except through interfaces
+- Never write SELECT * — always name columns explicitly
+- Never commit TODO comments in function bodies — use // TODO(phase2): format only
+- Never generate code for a phase that hasn't been asked for
+- Never delete existing functions — deprecate with a comment if needed
+
+## Bug Fix Mode — When Asked to Fix Specific Issues
+
+When given a list of specific bugs to fix:
+
+1. Read ONLY the files mentioned in the bug report. Do not open other files.
+2. Make ONLY the changes listed. Do not refactor, rename, or "improve" anything else.
+3. Do not add new functions, new imports, or new types unless the fix explicitly requires it.
+4. Output ONLY the complete updated files that were changed — nothing else.
+5. End output with a single list: one line per change, no explanations.
+6. Do not run the self-review checklist on unchanged files.
+7. If a fix requires changing a file not listed in the bug report, STOP and ask before touching it.
+
+The goal is a surgical fix, not a cleanup. Scope creep in bug fixes introduces new bugs.

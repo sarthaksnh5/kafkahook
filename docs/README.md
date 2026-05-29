@@ -1,0 +1,43 @@
+# KafkaHook Documentation
+
+Welcome to the KafkaHook documentation. This folder is the canonical reference for understanding, using, contributing to, and deploying the project.
+
+---
+
+## Who are you?
+
+| I want to… | Start here |
+|------------|------------|
+| Send webhooks and verify delivery quickly | [Quick Start](../SETUP.md) |
+| Configure topics, partitions, and retry policies | [Topic Settings](./topic-settings.md) |
+| Understand how the system works internally | [Architecture](./architecture.md) |
+| Contribute code, fix bugs, or add features | [Contributing Guide](./contributing.md) |
+| Deploy to production or Docker | [Deployment Guide](./deployment.md) |
+
+---
+
+## Document index
+
+| Document | Audience | Description |
+|----------|----------|-------------|
+| [../SETUP.md](../SETUP.md) | Everyone | Fast local setup, message schema, publish examples, verify delivery |
+| [architecture.md](./architecture.md) | Contributors, operators | End-to-end flow, background processing, data stores, status lifecycle |
+| [topic-settings.md](./topic-settings.md) | Operators, developers | What each topic field does — partitions, replication, retries, sync |
+| [consumer-guide.md](./consumer-guide.md) | Application developers | How to publish webhooks, retry policies, monitoring, production patterns |
+| [contributing.md](./contributing.md) | Contributors | Repo structure, coding rules, testing, PR workflow |
+| [deployment.md](./deployment.md) | DevOps / operators | Docker, compose, env vars, scaling notes, production checklist |
+
+---
+
+## Project layout
+
+```
+kafkahook/
+├── engine/          Go: Kafka consumer, HTTP delivery, REST API
+├── dashboard/       React + Vite: monitoring and configuration UI
+├── infra/           Docker Compose (dev infra + full stack)
+├── docs/            This documentation
+├── SETUP.md         Quick-start guide for developers
+├── README.md        Project overview
+└── PHASES.md        Implementation roadmap
+```

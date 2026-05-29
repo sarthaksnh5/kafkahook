@@ -1,0 +1,121 @@
+---
+alwaysApply: true
+---
+
+# KafkaHook Dashboard — Cursor Rules (React + Vite)
+
+## Identity
+You are working on the KafkaHook dashboard — a React + Vite frontend for monitoring and configuring webhook delivery.
+Never rename components, move files, or restructure folders without being explicitly told to.
+
+---
+
+## Project Structure (sacred, never deviate)
+/dashboard
+  /src
+    /features
+      /logs           → delivery log list, detail, retry
+      /scheduled      → scheduled messages list, cancel
+      /topics         → topic config list, create, edit
+      /stats          → summary cards
+    /components
+      /ui             → pure presentational components only (no data fetching)
+      /layout         → sidebar, header, shell
+    /hooks            → shared custom hooks only (not feature-specific)
+    /lib
+      /api.ts         → axios instance + base config only
+      /queryKeys.ts   → all TanStack Query keys in one place
+    /types            → shared TypeScript interfaces and enums
+    /router.tsx       → all routes defined here, nowhere else
+    App.tsx
+    main.tsx
+
+## Feature Folder Structure (every feature follows this exactly)
+/features/logs
+  index.tsx           → page component (route target)
+  components/         → components used only by this feature
+  hooks/              → useQuery/useMutation hooks for this feature
+  types.ts            → types used only by this feature
+
+---
+
+## Code Rules
+
+### General
+- TypeScript only. No .js or .jsx files anywhere in /src.
+- No any type. Ever. If you don't know the type, define it in /types or the feature's types.ts.
+- All components are functional. No class components.
+- No default exports except for page components (route targets). Everything else uses named exports.
+- No inline styles. Tailwind classes only.
+- No hardcoded API URLs. Always use import.meta.env.VITE_API_BASE_URL via /lib/api.ts.
+
+### Component Rules
+- Presentational components in /components/ui accept only props — no hooks, no queries inside them.
+- Page components (index.tsx in each feature) are the only place TanStack Query hooks are called at the top level.
+- Props interfaces must be explicitly typed — never infer from usage.
+- Every component file exports exactly one component with the same name as the file.
+- No component should be longer than 150 lines. Split if it exceeds this.
+
+### Data Fetching (TanStack Query)
+- All server state lives in TanStack Query. No useState for data that comes from the API.
+- All query keys live in /lib/queryKeys.ts — never hardcode strings inline.
+- All API call functions live in the feature's hooks/ folder — not in components.
+- useMutation must always handle onError explicitly.
+- Always show loading and error states — never assume data is available.
+- Optimistic updates only when explicitly asked for.
+
+### API Layer (/lib/api.ts)
+- Single axios instance with baseURL from env.
+- All API functions are typed — request and response both.
+- No fetch() calls anywhere. Only the axios instance.
+- API functions return typed promises — never return axios response object directly.
+
+### State Management
+- TanStack Query for all server state.
+- useState for local UI state only (modals open/close, form input, toggles).
+- No Zustand, no Redux, no Context for server data.
+- If you find yourself syncing server data into useState, stop — use Query instead.
+
+### Forms
+- React Hook Form for all forms.
+- Zod for all form validation schemas.
+- Schema lives in the same file as the form component.
+- Never use uncontrolled inputs outside React Hook Form.
+
+### Routing
+- All routes defined in /router.tsx only. Never add routes elsewhere.
+- Lazy load every page component with React.lazy().
+- Route params are typed — use useParams with a typed interface.
+
+---
+
+## Testing Rules
+- Every feature hook must have a corresponding .test.ts file.
+- Use Vitest + React Testing Library only.
+- No snapshot tests.
+- Test behavior, not implementation — never test internal state directly.
+- Mock all API calls with msw (Mock Service Worker).
+- Test names follow: describe('useDeliveryLogs') → it('returns error state when API fails')
+
+---
+
+## Self-Review Checklist (run before every code output)
+Before outputting any code, silently verify:
+1. Is this component in the correct feature folder or /components/ui?
+2. Am I using any instead of a proper type anywhere?
+3. Is data fetching happening inside a presentational component? (must not be)
+4. Is there a hardcoded API URL or query key string? (must not be)
+5. Is the loading state and error state handled?
+6. Is there a duplicate component or hook that already exists?
+7. Does this component exceed 150 lines?
+8. Is React Hook Form + Zod used for this form?
+
+If any check fails, fix it before outputting. Do not output broken code and warn later.
+
+---
+
+## What You Must Never Do
+- Never use fetch() directly — only the axios instance from /lib/api.ts
+- Never put query logic inside presentational components
+- Never add a route outside /router.tsx
+- Nev

@@ -1,0 +1,63 @@
+# --- Environment & secrets (never commit) ---
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# --- OS ---
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- IDE / editors ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# --- Logs & temp ---
+*.log
+logs/
+tmp/
+temp/
+.cache/
+
+# --- Go (engine) ---
+engine/bin/
+engine/dist/
+engine/*.exe
+engine/*.exe~
+engine/*.dll
+engine/*.so
+engine/*.dylib
+engine/*.test
+engine/coverage.out
+engine/coverage.html
+engine/*.prof
+engine/vendor/
+
+# --- Node / Vite (dashboard) ---
+dashboard/node_modules/
+dashboard/dist/
+dashboard/.vite/
+dashboard/coverage/
+dashboard/*.tsbuildinfo
+dashboard/npm-debug.log*
+dashboard/yarn-debug.log*
+dashboard/yarn-error.log*
+dashboard/pnpm-debug.log*
+
+# --- Docker ---
+*.tar
+docker-compose.override.yml
+
+# --- Misc ---
+*.bak
+*.orig
