@@ -57,6 +57,8 @@ dashboard/pnpm-debug.log*
 # --- Docker ---
 *.tar
 docker-compose.override.yml
+infra/.env
+infra/engine.env
 
 # --- Misc ---
 *.bak

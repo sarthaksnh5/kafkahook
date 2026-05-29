@@ -196,6 +196,44 @@ docker build \
 
 ## Environment variables
 
+Engine settings are **not baked into the Docker image**. Pass them at container start.
+
+### Docker Compose (`infra/`)
+
+```bash
+cd infra
+make setup    # creates .env and engine.env from examples
+```
+
+Edit **`infra/engine.env`** for Kafka, Postgres, and Redis URLs.  
+Edit **`infra/.env`** for Docker Hub username and dashboard build args.
+
+`docker-compose.yml` loads engine config via:
+
+```yaml
+engine:
+  env_file:
+    - engine.env
+```
+
+Template: [`infra/engine.env.example`](../infra/engine.env.example)
+
+### Standalone `docker run` (pulled image)
+
+```bash
+cp infra/engine.env.example engine.env
+# edit KAFKA_BROKERS, POSTGRES_DSN, REDIS_ADDR for your hosts
+
+docker run -d --name kafkahook-engine \
+  --env-file engine.env \
+  -p 8080:8080 \
+  youruser/kafkahook-engine:latest
+```
+
+### Local development (no Docker)
+
+Use **`engine/.env`** (copy from `engine/.env.example`) when running `make run` in the engine folder.
+
 ### Engine (required)
 
 | Variable | Example | Description |
@@ -286,22 +324,35 @@ Producers running **inside Docker** publish to `kafka:29092`.
 
 ```bash
 cd infra
-docker compose build
+cp .env.example .env
+# Set DOCKERHUB_USER=your-dockerhub-username in .env
 
-# Tag (replace with your Docker Hub username)
-docker tag infra-engine:latest youruser/kafkahook-engine:latest
-docker tag infra-dashboard:latest youruser/kafkahook-dashboard:latest
-
-# Push
-docker push youruser/kafkahook-engine:latest
-docker push youruser/kafkahook-dashboard:latest
+docker login
+make build
+make push
 ```
+
+This builds and pushes:
+
+- `youruser/kafkahook-engine:${IMAGE_TAG}` (default tag: `latest`)
+- `youruser/kafkahook-dashboard:${IMAGE_TAG}`
+
+Configure build-time dashboard settings in `infra/.env`:
+
+| Variable | Purpose |
+|----------|---------|
+| `DOCKERHUB_USER` | Your Docker Hub namespace (required for push) |
+| `IMAGE_TAG` | Image tag, e.g. `latest` or `1.0.0` |
+| `VITE_API_BASE_URL` | API URL baked into the dashboard bundle |
+| `VITE_DISPLAY_TIMEZONE` | Timezone for dashboard timestamps |
 
 Pull and run elsewhere:
 
 ```bash
-docker pull youruser/kafkahook-engine:latest
-docker pull youruser/kafkahook-dashboard:latest
+export DOCKERHUB_USER=youruser
+cd infra
+make pull
+docker compose up -d --no-build engine dashboard
 ```
 
 You still need Kafka, Postgres, and Redis — either via compose or managed services.

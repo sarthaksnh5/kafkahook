@@ -124,25 +124,36 @@ curl http://localhost:8080/api/v1/logs
 
 ## Docker Hub
 
-Pre-built images (replace `your-dockerhub-username` with your Docker Hub namespace):
+### Publish images
+
+```bash
+cd infra
+cp .env.example .env
+# Edit .env: set DOCKERHUB_USER to your Docker Hub username
+
+docker login
+make build    # builds youruser/kafkahook-engine:latest and youruser/kafkahook-dashboard:latest
+make push     # uploads both images to Docker Hub
+```
+
+Optional: set `IMAGE_TAG=1.0.0` in `infra/.env` for versioned releases.
+
+### Pull and run
 
 ```bash
 docker pull your-dockerhub-username/kafkahook-engine:latest
 docker pull your-dockerhub-username/kafkahook-dashboard:latest
 ```
 
-Publish from a local build:
+Use with `infra/docker-compose.yml` — set `DOCKERHUB_USER` in `infra/.env`, then:
 
 ```bash
 cd infra
-docker compose build
-
-docker tag kafkahook-engine:latest your-dockerhub-username/kafkahook-engine:latest
-docker tag kafkahook-dashboard:latest your-dockerhub-username/kafkahook-dashboard:latest
-
-docker push your-dockerhub-username/kafkahook-engine:latest
-docker push your-dockerhub-username/kafkahook-dashboard:latest
+make pull
+docker compose up -d --no-build engine dashboard
 ```
+
+See [docs/deployment.md](./docs/deployment.md) for the full stack.
 
 ---
 
