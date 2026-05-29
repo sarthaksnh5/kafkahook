@@ -56,27 +56,29 @@ Engine settings are **not baked into the Docker image**. Pass them at container 
 
 Runs the full stack — Kafka, Postgres, Redis, engine, and dashboard — in containers.
 
+Pre-built images are published on Docker Hub:
+
+- `helikan/kafkahook-engine:latest`
+- `helikan/kafkahook-dashboard:latest`
+
 ### Prerequisites
 
 - Docker and Docker Compose
 
-### Steps
+### Steps (pull — no build required)
 
 ```bash
 cd infra
 make setup
+make up
 ```
 
-Edit the generated files:
+`make setup` creates `infra/.env` and `infra/engine.env` from examples. Defaults use the published `helikan` images and Compose service names for Kafka, Postgres, and Redis.
 
-- **`infra/engine.env`** — defaults work for Compose (`kafka:29092`, `postgres:5432`, `redis:6379`). Change only if you use external services.
-- **`infra/.env`** — set `DOCKERHUB_USER` if publishing images; adjust `VITE_DISPLAY_TIMEZONE` if needed (default `UTC`).
+Edit only if needed:
 
-Start everything:
-
-```bash
-docker compose up --build -d
-```
+- **`infra/engine.env`** — change `KAFKA_BROKERS`, `POSTGRES_DSN`, `REDIS_ADDR` when using external services
+- **`infra/.env`** — change `VITE_DISPLAY_TIMEZONE` or `IMAGE_TAG` if not using `latest`
 
 ### Services
 
@@ -110,20 +112,17 @@ make logs                         # follow engine + dashboard logs
 
 Open the dashboard **Topics** page at http://localhost:3000, or use the API. See [docs/topic-settings.md](./docs/topic-settings.md) for partition and retry settings.
 
-### Pull pre-built images (no local build)
+### Build from source (maintainers / contributors only)
 
-If images are already on Docker Hub:
+Only needed when changing engine or dashboard code:
 
 ```bash
 cd infra
 make setup
-# set DOCKERHUB_USER in .env, edit engine.env if needed
-
-make pull
-docker compose up -d --no-build engine dashboard
+make up-build
 ```
 
-Kafka, Postgres, and Redis still start from Compose. See [docs/deployment.md](./docs/deployment.md) for publishing images and production deployment.
+To publish a new version to Docker Hub, see [docs/deployment.md](./docs/deployment.md#publishing-to-docker-hub).
 
 ---
 

@@ -96,24 +96,38 @@ To wipe Postgres data: `docker compose -f docker-compose.dev.yml down -v`
 
 Best for staging, integration testing, and small single-node deployments.
 
-### Build and start
+Pre-built images (no local build required):
+
+- `helikan/kafkahook-engine:latest`
+- `helikan/kafkahook-dashboard:latest`
+
+### Pull and start (recommended)
 
 ```bash
 cd infra
 make setup    # creates .env and engine.env from examples
-# edit engine.env — KAFKA_BROKERS, POSTGRES_DSN, REDIS_ADDR (defaults use compose service names)
-docker compose build
-docker compose up -d
+make pull
+docker compose up -d --no-build
 ```
 
 `docker-compose.yml` loads engine config from `engine.env` via `env_file`. Do not commit `engine.env` — only `engine.env.example` is tracked in git.
+
+### Build from source (maintainers)
+
+Only when developing or publishing a new image version:
+
+```bash
+cd infra
+make setup
+make up-build
+```
 
 ### Services
 
 | Service | URL | Image |
 |---------|-----|-------|
-| Engine API | http://localhost:8080 | Built from `engine/Dockerfile` |
-| Dashboard | http://localhost:3000 | Built from `dashboard/Dockerfile` |
+| Engine API | http://localhost:8080 | `helikan/kafkahook-engine:latest` |
+| Dashboard | http://localhost:3000 | `helikan/kafkahook-dashboard:latest` |
 | Kafka | localhost:9092 | `confluentinc/cp-kafka:7.5.0` |
 | Postgres | localhost:5432 | `postgres:16-alpine` |
 | Redis | localhost:6379 | `redis:7-alpine` |
@@ -329,27 +343,28 @@ Producers running **inside Docker** publish to `kafka:29092`.
 
 ## Publishing to Docker Hub
 
+For maintainers releasing a new engine or dashboard version.
+
 ```bash
 cd infra
-make setup    # creates .env and engine.env from examples
-# Set DOCKERHUB_USER=your-dockerhub-username in .env
-# Set KAFKA_BROKERS, POSTGRES_DSN, REDIS_ADDR in engine.env for the target environment
+make setup
+# Set DOCKERHUB_USER=helikan in .env (or your namespace)
+# Adjust IMAGE_TAG, VITE_API_BASE_URL, VITE_DISPLAY_TIMEZONE as needed
 
 docker login
-make build
 make push
 ```
 
 This builds and pushes:
 
-- `youruser/kafkahook-engine:${IMAGE_TAG}` (default tag: `latest`)
-- `youruser/kafkahook-dashboard:${IMAGE_TAG}`
+- `helikan/kafkahook-engine:${IMAGE_TAG}` (default tag: `latest`)
+- `helikan/kafkahook-dashboard:${IMAGE_TAG}`
 
 Configure build-time dashboard settings in `infra/.env`:
 
 | Variable | Purpose |
 |----------|---------|
-| `DOCKERHUB_USER` | Your Docker Hub namespace (required for push) |
+| `DOCKERHUB_USER` | Docker Hub namespace (default: `helikan`) |
 | `IMAGE_TAG` | Image tag, e.g. `latest` or `1.0.0` |
 | `VITE_API_BASE_URL` | API URL baked into the dashboard bundle |
 | `VITE_DISPLAY_TIMEZONE` | Timezone for dashboard timestamps |
@@ -363,19 +378,15 @@ Configure engine runtime settings in `infra/engine.env` (template: `engine.env.e
 | `REDIS_ADDR` | Redis host:port |
 | `KAFKA_CONSUMER_MODE` | `group` for production (recommended) |
 
-Pull and run elsewhere:
+### End users — pull and run (no build)
 
 ```bash
-export DOCKERHUB_USER=youruser
 cd infra
-make setup    # creates engine.env if missing
-# edit engine.env for your Kafka/Postgres/Redis endpoints
-
-make pull
-docker compose up -d --no-build engine dashboard
+make setup
+make up
 ```
 
-You still need Kafka, Postgres, and Redis — either via compose or managed services. When using managed services, update `engine.env` with external hostnames before `docker compose up`.
+Kafka, Postgres, and Redis still start from Compose. When using managed services, update `engine.env` with external hostnames before `docker compose up`.
 
 ---
 

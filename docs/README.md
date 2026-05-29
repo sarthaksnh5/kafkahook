@@ -8,7 +8,7 @@ Welcome to the KafkaHook documentation. This folder is the canonical reference f
 
 | I want to… | Start here |
 |------------|------------|
-| Send webhooks and verify delivery quickly | [Quick Start](../SETUP.md) |
+| Send webhooks and verify delivery quickly | [Quick Start](../SETUP.md) — pull `helikan/kafkahook-*` images |
 | Configure topics, partitions, and retry policies | [Topic Settings](./topic-settings.md) |
 | Understand how the system works internally | [Architecture](./architecture.md) |
 | Contribute code, fix bugs, or add features | [Contributing Guide](./contributing.md) |
@@ -20,7 +20,7 @@ Welcome to the KafkaHook documentation. This folder is the canonical reference f
 
 | Document | Audience | Description |
 |----------|----------|-------------|
-| [../SETUP.md](../SETUP.md) | Everyone | Fast local setup, message schema, publish examples, verify delivery |
+| [../SETUP.md](../SETUP.md) | Everyone | Docker pull + run, message schema, publish and verify delivery |
 | [architecture.md](./architecture.md) | Contributors, operators | End-to-end flow, background processing, data stores, status lifecycle |
 | [topic-settings.md](./topic-settings.md) | Operators, developers | What each topic field does — partitions, replication, retries, sync |
 | [consumer-guide.md](./consumer-guide.md) | Application developers | How to publish webhooks, retry policies, monitoring, production patterns |

@@ -2,6 +2,8 @@
 
 KafkaHook is a self-hosted, language-agnostic webhook delivery engine. Your application publishes a JSON message to Kafka describing an HTTP request; KafkaHook consumes it, delivers the webhook, logs the outcome, and retries on failure.
 
+**Docker images:** [`helikan/kafkahook-engine`](https://hub.docker.com/r/helikan/kafkahook-engine) · [`helikan/kafkahook-dashboard`](https://hub.docker.com/r/helikan/kafkahook-dashboard)
+
 ---
 
 ## How it works
@@ -30,12 +32,12 @@ KafkaHook is a self-hosted, language-agnostic webhook delivery engine. Your appl
 
 ## Quick start
 
-**Recommended — run everything with Docker:**
+**Recommended — pull pre-built images and run with Docker Compose** (no local build):
 
 ```bash
 cd infra
 make setup
-docker compose up --build -d
+make up
 ```
 
 | Service    | URL                   |
@@ -43,10 +45,10 @@ docker compose up --build -d
 | Engine API | http://localhost:8080 |
 | Dashboard  | http://localhost:3000 |
 
-Full Docker hosting steps (config files, verify, topics, troubleshooting): **[SETUP.md §1](./SETUP.md#1-hosting-with-docker-recommended)**.
+`make setup` creates `engine.env` (Kafka, Postgres, Redis) from defaults that work with the bundled Compose stack. Full steps: **[SETUP.md §1](./SETUP.md#1-hosting-with-docker-recommended)**.
 
 **Running engine or dashboard from source on your own machine?**  
-Follow **[SETUP.md §2 — Native development](./SETUP.md#2-native-development-hosting-for-code-changes)** for infra-in-Docker + host-based engine/dashboard setup.
+Follow **[SETUP.md §2 — Native development](./SETUP.md#2-native-development-hosting-for-code-changes)**.
 
 Webhook message format, publishing, and verifying delivery: **[SETUP.md](./SETUP.md)**.
 
@@ -57,7 +59,7 @@ Webhook message format, publishing, and verifying delivery: **[SETUP.md](./SETUP
 | Guide | Description |
 |-------|-------------|
 | [SETUP.md](./SETUP.md) | Hosting (Docker + native dev), message schema, publish and verify webhooks |
-| [docs/deployment.md](./docs/deployment.md) | Docker images, `engine.env`, production deployment |
+| [docs/deployment.md](./docs/deployment.md) | Production deployment, `engine.env`, publishing new image versions |
 | [docs/consumer-guide.md](./docs/consumer-guide.md) | Integration patterns for application developers |
 | [docs/topic-settings.md](./docs/topic-settings.md) | Partitions, replication, retry policies |
 | [docs/architecture.md](./docs/architecture.md) | Internal design and data flow |

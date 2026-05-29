@@ -64,7 +64,7 @@ services:
       - kafkahook
 
   engine:
-    image: ${DOCKERHUB_USER:-local}/kafkahook-engine:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USER:-helikan}/kafkahook-engine:${IMAGE_TAG:-latest}
     build:
       context: ../engine
       dockerfile: Dockerfile
@@ -87,7 +87,7 @@ services:
       - kafkahook
 
   dashboard:
-    image: ${DOCKERHUB_USER:-local}/kafkahook-dashboard:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USER:-helikan}/kafkahook-dashboard:${IMAGE_TAG:-latest}
     build:
       context: ../dashboard
       dockerfile: Dockerfile

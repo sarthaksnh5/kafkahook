@@ -1,8 +1,10 @@
-# Copy config before first run:
-#   cp .env.example .env
-#   cp engine.env.example engine.env
+# First-time setup:
+#   make setup && make pull && docker compose up -d --no-build
+#
+# Maintainers — build and push new images:
+#   docker login && make push
 
-.PHONY: setup build push pull login up down logs
+.PHONY: setup build push pull login up up-build down logs
 
 setup:
 	cp -n .env.example .env || true
@@ -38,8 +40,11 @@ login:
 	@echo "Log in to Docker Hub, then run: make push"
 	docker login
 
-up:
-	docker compose up -d
+up: pull
+	docker compose up -d --no-build
+
+up-build:
+	docker compose up --build -d
 
 down:
 	docker compose down
