@@ -30,6 +30,22 @@ KafkaHook is a self-hosted, language-agnostic webhook delivery engine. Your appl
 
 ---
 
+## Screenshots
+
+### Stats
+![KafkaHook stats dashboard](./images/stats.png)
+
+### Delivery logs
+![KafkaHook delivery logs](./images/logs.png)
+
+### Topics
+![KafkaHook topic configuration](./images/topics.png)
+
+### Scheduled webhooks
+![KafkaHook scheduled messages](./images/scheduled.png)
+
+---
+
 ## Quick start
 
 **Recommended — pull pre-built images and run with Docker Compose** (no local build):
@@ -74,6 +90,7 @@ kafkahook/
 ├── engine/       Go consumer, HTTP delivery, REST API
 ├── dashboard/    React + Vite monitoring UI
 ├── infra/        Docker Compose and environment templates
+├── images/       Dashboard screenshots
 └── docs/         Full documentation
 ```
 

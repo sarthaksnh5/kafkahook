@@ -16,6 +16,12 @@ Welcome to the KafkaHook documentation. This folder is the canonical reference f
 
 ---
 
+## Screenshots
+
+See the [dashboard screenshots](../README.md#screenshots) in the main README.
+
+---
+
 ## Document index
 
 | Document | Audience | Description |
@@ -40,6 +46,7 @@ kafkahook/
 │   ├── engine.env.example   Engine runtime config (Kafka, Postgres, Redis)
 │   └── docker-compose.yml   Loads engine.env via env_file
 ├── docs/            This documentation
+├── images/          Dashboard screenshots
 ├── SETUP.md         Quick-start guide for developers
 ├── README.md        Project overview
 └── PHASES.md        Implementation roadmap
